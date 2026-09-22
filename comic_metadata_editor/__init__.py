@@ -1,0 +1,1 @@
+"""Comic Metadata Editor."""
