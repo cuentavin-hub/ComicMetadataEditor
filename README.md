@@ -110,6 +110,25 @@ Si falla la escritura, se retira el archivo parcial de esa copia y se informa de
 las copias ya completadas y su carpeta. La exportación se ejecuta en segundo
 plano y hay que esperar a que termine antes de cerrar la aplicación.
 
+## Solución de problemas: «File is not a zip file»
+
+Si aparece «File is not a zip file» al añadir un `.cbz`, puede que el archivo
+sea realmente un RAR con la extensión incorrecta. También puede ocurrir al
+revés: un ZIP llamado `.cbr` puede producir un error de lectura de RAR.
+
+1. Comprueba el formato real del archivo con 7-Zip o WinRAR.
+2. Si el contenido es **RAR**, la extensión correcta es **`.cbr`**.
+   Si el contenido es **ZIP**, la extensión correcta es **`.cbz`**.
+3. Prueba a corregir manualmente la extensión sobre una copia del archivo.
+   Asegúrate de que el Explorador muestra las extensiones para no terminar
+   con un nombre como `comic.cbr.cbz`.
+4. Retira la entrada con error de la lista y añade la copia con la extensión
+   corregida.
+
+**Cambiar la extensión no convierte el formato ni repara un archivo dañado.**
+Si la extensión ya corresponde al formato real o el error continúa, comprueba
+la integridad con 7-Zip o WinRAR: el archivo podría estar dañado o incompleto.
+
 ## Estructura y ampliaciones
 
 ```text
