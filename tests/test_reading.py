@@ -78,13 +78,13 @@ class ReadingTests(unittest.TestCase):
         paths = [self.cbz(f"{n}.cbz", f"<ComicInfo><Series>Serie</Series>"
                           f"<Number>{n}</Number></ComicInfo>") for n in (1, 2)]
         original = {path: path.read_bytes() for path in paths}
-        window = MainWindow()
+        window = MainWindow(QSettings(str(self.root / "ui.ini"), QSettings.Format.IniFormat))
         self.assertEqual(window.table_model.rowCount(), 0)
         self.assertEqual(window.splitter.orientation(), Qt.Orientation.Horizontal)
         window._add_paths([*paths, paths[0]])
         self.assertEqual(window.table_model.rowCount(), 2)
         window.table.selectRow(0)
-        self.assertIn("1 archivos seleccionados", window.common_scope.text())
+        self.assertIn("al archivo seleccionado", window.common_scope.text())
         number_row = next(row for row in range(window.common_table.rowCount())
                           if window.common_table.item(row, 0).text() == "Number")
         self.assertEqual(window.common_table.item(number_row, 1).text(), "1")
@@ -105,7 +105,7 @@ class ReadingTests(unittest.TestCase):
     def test_edits_follow_selection_and_preserve_untouched_fields(self):
         paths = [self.cbz(f"{n}.cbz", f"<ComicInfo><Series>Serie</Series>"
                          f"<Number>{n}</Number></ComicInfo>") for n in (1, 2)]
-        window = MainWindow()
+        window = MainWindow(QSettings(str(self.root / "ui.ini"), QSettings.Format.IniFormat))
         window._add_paths(paths)
         window.table.selectRow(0)
         series_row = next(row for row in range(window.common_table.rowCount())
