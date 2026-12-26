@@ -1,0 +1,26 @@
+COMIC METADATA EDITOR   |   Windows x64
+
+ESPAÑOL
+1. Extrae todo el ZIP a una carpeta local.
+2. Deja _runtime junto a ComicMetadataEditor.exe y abre el ejecutable.
+3. Para CBR instala WinRAR por separado. Para CBZ ya tienes todo lo necesario.
+4. Prueba primero con una serie pequeña. Usa una carpeta de salida fuera de
+   las bibliotecas de Kavita para revisar las copias antes de importarlas.
+
+«Numerar» y «Exportar copias de toda la lista» afectan a TODAS las filas.
+La selección delimita los cambios en «Campos comunes».
+Arriba a la derecha puedes cambiar entre Español y English.
+Consulta README.es.md para ver los ejemplos y las capturas.
+
+ENGLISH
+1. Extract the entire ZIP to a local folder.
+2. Keep _runtime next to ComicMetadataEditor.exe and double-click the executable.
+3. Install WinRAR separately for CBR files. CBZ support is included.
+4. Start with a small series. Export outside your Kavita libraries so you can
+   check the copies before importing them.
+
+Numbering and export apply to ALL rows. Selection controls field edits.
+Select English in the Idioma dropdown at the top right. Your choice is saved.
+See README.md for English instructions.
+
+https://github.com/cuentavin-hub/ComicMetadataEditor
