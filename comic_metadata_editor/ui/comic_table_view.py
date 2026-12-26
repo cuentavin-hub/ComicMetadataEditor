@@ -15,7 +15,6 @@ class ComicTableView(QTableView):
         self.setDragDropMode(QAbstractItemView.DragDropMode.DropOnly)
         self.setDefaultDropAction(Qt.DropAction.CopyAction)
         self.setDropIndicatorShown(False)
-        self.setToolTip("Arrastra aquí archivos CBZ o CBR desde el Explorador para añadirlos.")
 
     @staticmethod
     def comic_paths(mime_data) -> list[Path]:
