@@ -1,5 +1,7 @@
 """Lectura CBR con UnRAR y actualización exclusiva de copias con RAR."""
 
+from comic_metadata_editor.i18n import error_message, Message
+
 import os
 from pathlib import Path
 from shutil import which
@@ -22,7 +24,7 @@ def find_tool(name: str) -> str:
             candidate = Path(base) / "WinRAR" / f"{name}.exe"
             if candidate.is_file():
                 return str(candidate)
-    raise ValueError(f"No se encuentra {name}. Instala WinRAR o añade su carpeta al PATH.")
+    raise ValueError(Message("No se encuentra {}. Instala WinRAR o añade su carpeta al PATH.", (name,)))
 
 
 def open_cbr(path: Path):
@@ -50,7 +52,8 @@ def read_cbr(path: Path) -> ComicItem:
                 item.metadata = parse_comic_info(data)
                 item.read_status = "Leído"
     except Exception as error:
-        item.read_status = f"Error: {error}"
+        item.read_error = error_message(error)
+        item.read_status = str(item.status_message())
     return item
 
 
@@ -63,7 +66,7 @@ def run_rar(command: str, archive: Path, files: list[str], working: Path) -> Non
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if result.returncode != 0:
-        raise ValueError(f"RAR falló ({result.returncode}): {result.stdout.strip()}")
+        raise ValueError(Message("RAR falló ({}): {}", (result.returncode, result.stdout.strip())))
 
 
 def update_cbr_copy(path: Path, changes: dict[str, str]) -> None:

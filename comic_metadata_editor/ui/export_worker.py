@@ -1,5 +1,7 @@
 """Exportación en segundo plano para mantener la ventana disponible."""
 
+from comic_metadata_editor.i18n import error_message
+
 from pathlib import Path
 
 from PySide6.QtCore import QThread, Signal
@@ -15,10 +17,10 @@ class ExportWorker(QThread):
         self.items = items
         self.destination = destination
         self.output: Path | None = None
-        self.error = ""
+        self.error = None
 
     def run(self):
         try:
             self.output = export_copies(self.items, self.destination, self.progress.emit)
         except Exception as error:
-            self.error = str(error)
+            self.error = error_message(error)

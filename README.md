@@ -1,12 +1,67 @@
 # Comic Metadata Editor
 
-Aplicación de escritorio para Windows con Python 3.13 y PySide6, con un flujo
-de lista y operaciones masivas inspirado en Advanced Renamer.
+[Español](README.es.md) · **English** · Windows x64 · English and Spanish
 
-## Ejecutar
+Edit the `ComicInfo.xml` inside a batch of CBZ and CBR comics. Compare the tags in a whole series, fix a few exceptions and export new copies without changing your originals.
 
-Para instalar en otro equipo con Windows, necesitas Python 3.13 y Git.
-Clona este repositorio (o descarga y descomprime su ZIP) y ejecuta en su carpeta:
+I built this small desktop app with help from AI while organising my Kavita library. I wanted to see why an annual had ended up in a separate series. ComicTagger is useful for identifying issues and fetching metadata online. This editor focuses on the next step, when you already know which issues belong together and want to adjust their tags side by side. It works offline and needs no API key.
+
+## Start on Windows
+
+- **Portable ZIP** — If you have `ComicMetadataEditor-Windows-x64-ES-EN.zip`, extract the entire archive and open `ComicMetadataEditor.exe`. Keep the `_runtime` folder next to it. Python and the Qt libraries are included.
+- **Source ZIP** — GitHub’s **Code → Download ZIP** contains Python source. See [Run from source](#run-from-source).
+- **CBR support** — Install [WinRAR](https://www.rarlab.com/download.htm) separately. The app looks for `UnRAR.exe` and `Rar.exe` in the usual WinRAR folders and on PATH. CBZ works without WinRAR.
+
+**Switch to English** using the **Idioma** dropdown at the top right. Spanish is the default on first launch. The app remembers your choice. Switching languages keeps your selection, proposed numbers and pending edits intact. It leaves comic metadata in its original language.
+
+## Fix a series with annuals
+
+Suppose twelve issues and two annuals belong to *El faro*. One annual has `El faro Annual` in its series tag. Here is how to prepare the files for a **Comic (Flexible)** library.
+
+1. Drag the files onto the table. Use **Add folder** to load the comics directly inside one folder. Subfolders are skipped.
+2. Select all fourteen rows. In **Common fields**, double-click **Value** for `Series` and enter `El faro`. Fields with differing or missing values show **Mixed or missing values**.
+3. Select just the two annuals and set `Format` to `Annual`. If their own issue numbers are correct, leave `Number` alone. To fix just one number, select one row and edit its `Number` value.
+4. Choose an existing output folder with **Browse…**. Use **Export copies of all files** to export every row. Check the copies outside the folder watched by Kavita before importing them.
+
+![Only two annuals are selected. Format is set to Annual while the other twelve issues stay unchanged.](docs/images/en-annuals.png)
+
+**Selection controls field edits. Numbering and export always affect the entire list.** If nothing is selected, field edits apply to all rows too.
+
+## Number a run of issues
+
+Load only the issues that share one sequence. Files load in natural order (1, 2, 10). Move selected rows with **Move up** and **Move down**. Once you move rows, new files go to the end of the list. **Clear list** clears the list and restores automatic sorting.
+
+Set **Starting number** and **Step**, then click **Number all files**. Compare **Proposed number** with the original **Number**. Moving a row keeps its proposed number. Click **Number all files** again to recalculate after reordering. This will replace manual number corrections.
+
+![Twelve unnumbered CBZ files with proposed issue numbers 1 through 12.](docs/images/en-numbering.png)
+
+## Review and export
+
+| Control | Effect |
+| --- | --- |
+| Add files | Pick one or more files. Duplicate paths are skipped. |
+| Remove / Clear list | Remove selected rows or clear the list. Files stay on disk. |
+| Clear selected field | Clear a field in the copies. |
+| Discard all changes | Drop all pending edits and proposed numbers. |
+| Auto-fit columns | Switch off to drag column borders manually. |
+| Output folder | Choose a destination. The app remembers it between sessions. |
+
+Edits remain in memory until export. Closing the window discards pending changes. Wait for export to finish before closing.
+
+- Each source folder gets a new output folder. If `El faro` already exists, the app creates `El faro (2)` and keeps the original filenames and archive formats.
+- Each copy gets one root-level `ComicInfo.xml`. The app creates missing XML, updates edited fields and proposed numbers, and preserves untouched metadata, page information and image contents. Repacking the archive may change its binary representation.
+- For CBR, the app updates a temporary copy with RAR and checks its integrity before placing it in the output folder. Password-protected and multi-volume CBR files are unsupported.
+- Read errors block export. Remove affected rows or fix and reload those files. If a write fails, the app reports the copies already completed.
+
+## Troubleshooting
+
+**“File is not a zip file”** — Check the actual archive type with 7-Zip or WinRAR. A ZIP comic uses `.cbz`, a RAR comic uses `.cbr`. Correct a mismatched extension on a copy, then reload it. Renaming cannot repair or convert an archive.
+
+**Missing or ambiguous XML** — The reader prefers a root-level file. If there is none, it accepts a single nested `ComicInfo.xml`. Multiple equally valid candidates cause an error. XML files larger than 2 MiB are rejected. Large collections may take a while to load.
+
+## Run from source
+
+Install Python 3.13 for Windows. Open PowerShell in the extracted source directory and run the following commands. You can skip the first two if you already have the project environment set up.
 
 ```powershell
 py -3.13 -m venv .venv
@@ -14,154 +69,15 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-Para trabajar con CBR también necesitas instalar WinRAR por separado.
-No se distribuyen cómics ni ejecutables de WinRAR en este repositorio.
+## Development
 
-Desde PowerShell, en la carpeta del proyecto, usando el entorno existente:
-
-```powershell
-.\.venv\Scripts\python.exe main.py
-```
-
-No es necesario activar ni recrear `.venv`. Las dependencias están documentadas
-en `requirements.txt`; PySide6 y rarfile están instalados en el entorno.
-Para CBR se utiliza UnRAR para leer y RAR para actualizar copias, ambos incluidos
-en WinRAR. Se buscan en el PATH y en las carpetas habituales de instalación de
-WinRAR. En este equipo ya están disponibles. Consulta también la
-[documentación de rarfile](https://rarfile.readthedocs.io/).
-
-## Primera versión
-
-- Ventana «Comic Metadata Editor» con una tabla inicialmente vacía.
-- Añadir archivos permite seleccionar CBZ y CBR; añadir carpeta enumera ambos
-  formatos directamente dentro de ella, sin recorrer subcarpetas.
-- También puedes arrastrar uno o varios CBZ o CBR desde el Explorador de Windows
-  sobre la lista, vacía o con elementos. Se omiten duplicados y otros formatos;
-  los archivos originales no se mueven. Para carpetas, usa «Añadir carpeta».
-- Los duplicados de una misma ruta se omiten. Se lee ComicInfo.xml de los cómics
-  sin extraer archivos al disco. Se prioriza el XML de la raíz; si solo existe
-  uno en una subcarpeta, se usa ese. Varios candidatos ambiguos muestran un error.
-- Eliminar retira las filas seleccionadas; Vaciar limpia toda la lista.
-- Al cargar se ordena por nombre sin distinguir mayúsculas, comparando los números
-  por su valor: `Serie 1`, `Serie 2`, `Serie 10`.
-- «↑ Subir» y «↓ Bajar» mueven una o varias filas seleccionadas y mantienen sus
-  metadatos, propuestas y selección. Tras ordenar manualmente, las nuevas cargas
-  se añaden al final, ordenadas entre sí, para respetar tu orden. Vaciar reinicia
-  la ordenación automática.
-- Numerar usa el orden actual. Mover filas no reasigna números ya propuestos;
-  vuelve a pulsar «Numerar» si quieres recalcularlos según el nuevo orden.
-- Panel izquierdo: campos comunes de los elementos seleccionados, o de toda
-  la lista cuando no hay selección, y controles de numeración.
-- Panel derecho: lista de cómics y botones. El separador permite ajustar anchos.
-- Las columnas de archivos se ajustan al contenido automáticamente por defecto.
-  Desmarca «Ajuste automático de columnas» para cambiar sus anchos arrastrando
-  los bordes de las cabeceras. En modo manual, «Ajustar al contenido» ajusta todas
-  una vez; un doble clic en un borde ajusta solo esa columna. Si el ancho total
-  supera el panel, se puede usar el desplazamiento horizontal.
-- Los campos muestran valores comunes, distintos o ausentes. La comparación
-  usa texto, ignorando espacios exteriores. Un error de lectura impide confirmar
-  valores comunes en el ámbito consultado. Doble clic en la columna Valor
-  permite editar el campo para los archivos seleccionados o para toda la lista
-  si no hay selección. Solo se cambian los campos editados expresamente.
-  «Vaciar campo seleccionado» permite borrar su valor en las copias.
-  Format está disponible incluso si el XML no lo incluye; para especiales de
-  Kavita Comic (Flexible) admite valores como Annual, Special y One Shot.
-- La tabla muestra serie, número original y estado de lectura. Los CBZ sin XML
-  o dañados permanecen en la lista con su estado. No se leen imágenes ni Pages.
-- Numerar propone números para toda la lista, en su orden actual, a partir del
-  número inicial y el incremento. Los números se guardarán en las copias.
-  Editar Number después de numerar sustituye la propuesta de los elementos
-  afectados; volver a numerar aplica la nueva secuencia a toda la lista.
-- Cerrar la aplicación descarta la lista y las propuestas.
-
-**Los originales CBZ y CBR nunca se modifican, renombran ni eliminan.**
-Los CBR cifrados y divididos en varios volúmenes no están soportados.
-
-## Exportar copias
-
-1. Añade los CBZ o CBR y rellena los campos que quieras cambiar en el panel izquierdo.
-2. Revisa la selección y los estados «Pendiente». Puedes usar «Descartar todos
-   los cambios» para recuperar los valores originales y quitar la numeración.
-3. Configura «Ubicación de salida», escribiendo una ruta completa existente o
-   usando «Examinar…». La ubicación se recuerda entre sesiones.
-4. Pulsa «Exportar copias de toda la lista». No se vuelve a pedir el destino.
-   Se crea una subcarpeta con el nombre de la carpeta de origen, con
-   los cómics de la lista, conservando sus nombres y formatos. No se copian otros archivos
-   ni subcarpetas del directorio original.
-
-Si cargas cómics de varias carpetas, se crea una carpeta de salida por cada origen.
-Las carpetas existentes nunca se reutilizan: se añade `(2)`, `(3)`, etc., también
-cuando dos orígenes distintos tienen el mismo nombre. Por ejemplo, un archivo en
-`D:\Comics\Batman\01.cbz` se exporta a `E:\Editados\Batman\01.cbz` si la ubicación
-elegida es `E:\Editados`. Si Batman ya existe allí, se crea Batman (2).
-
-Cada copia contiene un único ComicInfo.xml en la raíz. Se crea si faltaba y se
-actualizan únicamente los campos editados y la numeración propuesta. Los campos
-no editados, Pages y el contenido de las imágenes y otros miembros del ZIP se
-conservan. El XML se vuelve a serializar y el ZIP se vuelve a empaquetar: su
-representación binaria puede cambiar. Para CBR, se duplica el RAR y se actualiza
-solo esa copia con RAR; se verifica su integridad antes de publicarla en la
-carpeta de salida. No se convierte CBR a ZIP. Los originales solo se abren en lectura.
-
-Cada exportación usa una carpeta nueva y archivos de creación exclusiva. Los
-nombres repetidos dentro de un mismo origen se rechazan antes de exportar. Los errores de lectura bloquean
-la exportación: retira esos archivos o corrígelos externamente y vuelve a cargarlos.
-Si falla la escritura, se retira el archivo parcial de esa copia y se informa de
-las copias ya completadas y su carpeta. La exportación se ejecuta en segundo
-plano y hay que esperar a que termine antes de cerrar la aplicación.
-
-## Solución de problemas: «File is not a zip file»
-
-Si aparece «File is not a zip file» al añadir un `.cbz`, puede que el archivo
-sea realmente un RAR con la extensión incorrecta. También puede ocurrir al
-revés: un ZIP llamado `.cbr` puede producir un error de lectura de RAR.
-
-1. Comprueba el formato real del archivo con 7-Zip o WinRAR.
-2. Si el contenido es **RAR**, la extensión correcta es **`.cbr`**.
-   Si el contenido es **ZIP**, la extensión correcta es **`.cbz`**.
-3. Prueba a corregir manualmente la extensión sobre una copia del archivo.
-   Asegúrate de que el Explorador muestra las extensiones para no terminar
-   con un nombre como `comic.cbr.cbz`.
-4. Retira la entrada con error de la lista y añade la copia con la extensión
-   corregida.
-
-**Cambiar la extensión no convierte el formato ni repara un archivo dañado.**
-Si la extensión ya corresponde al formato real o el error continúa, comprueba
-la integridad con 7-Zip o WinRAR: el archivo podría estar dañado o incompleto.
-
-## Estructura y ampliaciones
-
-```text
-main.py                         Entrada de la aplicación
-comic_metadata_editor/
-    app.py                      Inicio de Qt
-    models/comic.py             Datos de cada elemento
-    services/collection.py      Lista y numeración en memoria
-    ui/main_window.py           Ventana y controles
-    ui/comic_table_model.py     Adaptación de los datos a la tabla Qt
-    formats/cbz.py              Lectura de ComicInfo.xml dentro del CBZ
-    formats/cbr.py              Lectura CBR y actualización de copias con RAR
-    metadata/comic_info.py      Interpretación de campos XML
-    services/common_fields.py  Comparación de metadatos
-    services/export.py         Creación segura de copias con XML actualizado
-    ui/export_worker.py        Exportación en segundo plano
-```
-
-Los modelos y servicios no dependen de Qt. La carga actual es síncrona:
-las colecciones grandes pueden hacer que la ventana tarde en responder.
-El XML admitido tiene un tamaño máximo de 2 MiB por archivo.
-
-## Comprobar
+The Qt interface is in `comic_metadata_editor/ui`. Archive readers live in `formats`, XML handling in `metadata`, and list management, tag comparison and export in `services`.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m tools.screenshots
 ```
 
-Las pruebas generan CBZ temporales y comprueban la lectura, campos comunes,
-errores, selección y operaciones en memoria, además de verificar que los CBZ
-conservan su contenido. También comprueban exportación, conservación de imágenes
-y Pages, creación de XML, colisiones y fallos de escritura.
-Qt se ejecuta sin mostrar ventanas durante las pruebas.
-Las pruebas CBR crean archivos RAR sintéticos, verifican el arrastre mixto,
-la lectura, la exportación, la conservación de imágenes y los hashes originales.
-Se omiten si RAR/UnRAR no están instalados.
+Tests use temporary comics. CBR tests skip automatically when RAR and UnRAR are unavailable. Screenshots use fictional metadata and temporary settings.
+
+To rebuild the portable ZIP, put Zig 0.14.1 on PATH and run `python tools/windows/build.py` from the source directory with Python and pip available. The script downloads the embeddable Python runtime and Windows wheels, checks their hashes and builds the GUI launcher. The ZIP is written to `dist`. WinRAR is never bundled.

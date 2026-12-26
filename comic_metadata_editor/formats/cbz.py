@@ -1,5 +1,7 @@
 """Lee únicamente ComicInfo.xml desde un ZIP, sin extraerlo al disco."""
 
+from comic_metadata_editor.i18n import error_message
+
 from pathlib import Path, PurePosixPath
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
@@ -46,5 +48,6 @@ def read_cbz(path: Path) -> ComicItem:
         item.read_status = "Leído"
     except (OSError, BadZipFile, ParseError, ValueError, RuntimeError,
             NotImplementedError, EOFError, ZlibError) as error:
-        item.read_status = f"Error: {error}"
+        item.read_error = error_message(error)
+        item.read_status = str(item.status_message())
     return item

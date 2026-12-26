@@ -1,5 +1,7 @@
 """Lectura y actualización del XML en memoria; conserva campos no editados."""
 
+from comic_metadata_editor.i18n import Message
+
 from xml.etree import ElementTree
 
 
@@ -13,7 +15,7 @@ def parse_comic_info(data: bytes) -> dict[str, str]:
         if len(child) or child.tag == "Pages":
             continue
         if child.tag in fields:
-            raise ValueError(f"Campo duplicado: {child.tag}")
+            raise ValueError(Message("Campo duplicado: {}", (child.tag,)))
         fields[child.tag] = (child.text or "").strip()
     return fields
 
@@ -30,7 +32,7 @@ def updated_xml(original: bytes | None, changes: dict[str, str]) -> bytes:
             raise ValueError("Pages no es un campo de texto")
         matches = [child for child in root if child.tag == name]
         if any(len(child) for child in matches):
-            raise ValueError(f"El campo {name} contiene una estructura que no se puede reemplazar")
+            raise ValueError(Message("El campo {} contiene una estructura que no se puede reemplazar", (name,)))
         if matches:
             element = matches[0]
         else:

@@ -1,5 +1,7 @@
 """Exportación exclusiva a una carpeta nueva; los originales se abren solo en lectura."""
 
+from comic_metadata_editor.i18n import Message, error_message
+
 from collections.abc import Callable
 from copy import copy
 from pathlib import Path
@@ -44,10 +46,10 @@ def export_copies(items: list[ComicItem], destination: Path,
             find_tool("Rar")
         identity = (item.path.resolve().parent, item.path.name.casefold())
         if identity in names:
-            raise ExportError(f"Hay varios cómics llamados {item.path.name}. Retira uno de la lista para evitar colisiones.")
+            raise ExportError(Message("Hay varios cómics llamados {}. Retira uno de la lista para evitar colisiones.", (item.path.name,)))
         names.add(identity)
         if item.read_status.startswith("Error:"):
-            raise ExportError(f"No se puede exportar {item.path.name}: {item.read_status}")
+            raise ExportError(Message("No se puede exportar {}: {}", (item.path.name, item.status_message())))
 
     folders: dict[Path, Path] = {}
     completed = 0
@@ -98,10 +100,10 @@ def export_copies(items: list[ComicItem], destination: Path,
         except Exception as error:
             if owns_partial and partial.exists():
                 partial.unlink()
-            raise ExportError(
-                f"No se pudo exportar {item.path.name}: {error}\n"
-                f"Copias completadas: {completed}/{len(items)}.\nCarpetas: "
-                + ", ".join(str(output) for output in folders.values()) + "\n"
-                "Los originales no se han modificado."
-            ) from error
+            raise ExportError(Message(
+                "No se pudo exportar {}: {}\nCopias completadas: {}/{}.\nCarpetas: {}\n"
+                "Los originales no se han modificado.",
+                (item.path.name, error_message(error), completed, len(items),
+                 ", ".join(str(output) for output in folders.values())),
+            )) from error
     return next(iter(folders.values())) if len(folders) == 1 else destination
